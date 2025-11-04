@@ -64,7 +64,7 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'cart-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: AsyncStorage,
     }
   )
 );
