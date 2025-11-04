@@ -232,14 +232,38 @@ export default function Wallet() {
               keyboardType="numeric"
             />
 
-            <TextInput
-              style={styles.modalInput}
-              placeholder="رقم الهاتف للدفع"
-              placeholderTextColor="#6B7280"
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              keyboardType="phone-pad"
-            />
+            {/* Bank Selection */}
+            <Text style={styles.bankLabel}>اختر البنك:</Text>
+            <View style={styles.bankOptions}>
+              {banks.map((bank) => (
+                <TouchableOpacity
+                  key={bank}
+                  style={[
+                    styles.bankOption,
+                    selectedBank === bank && styles.bankOptionSelected
+                  ]}
+                  onPress={() => setSelectedBank(bank)}
+                >
+                  <Text style={[
+                    styles.bankOptionText,
+                    selectedBank === bank && styles.bankOptionTextSelected
+                  ]}>
+                    {bank}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Admin Phone Number Display */}
+            <View style={styles.adminPhoneContainer}>
+              <Ionicons name="call" size={20} color="#10B981" />
+              <Text style={styles.adminPhoneLabel}>حوّل على الرقم:</Text>
+              <Text style={styles.adminPhoneNumber}>48994848</Text>
+            </View>
+
+            <Text style={styles.instructionText}>
+              بعد التحويل، اضغط على "إرسال الطلب" وسنراجع العملية ونضيف المبلغ لمحفظتك
+            </Text>
 
             <TouchableOpacity
               style={styles.modalButton}
@@ -249,7 +273,7 @@ export default function Wallet() {
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.modalButtonText}>إيداع</Text>
+                <Text style={styles.modalButtonText}>إرسال طلب الإيداع</Text>
               )}
             </TouchableOpacity>
           </View>
