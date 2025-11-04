@@ -57,6 +57,11 @@ export default function Register() {
       return;
     }
 
+    if (!acceptedTerms) {
+      Alert.alert('تنبيه', 'يجب الموافقة على شروط وأحكام الاستخدام للمتابعة');
+      return;
+    }
+
     if (userType === 'merchant' && (!email.trim() || !idCardImage || !profileImage)) {
       Alert.alert('خطأ', 'التاجر يحتاج: الإيميل، صورة بطاقة الهوية، والصورة الشخصية');
       return;
