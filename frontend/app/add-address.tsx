@@ -354,7 +354,23 @@ const styles = StyleSheet.create({
   },
   webMapSubtext: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#10B981',
     textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  getCurrentLocationButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#8B5CF6',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 16,
+  },
+  getCurrentLocationText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
