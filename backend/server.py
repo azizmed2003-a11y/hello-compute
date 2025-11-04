@@ -753,6 +753,119 @@ async def reject_deposit_request(request_id: str):
     
     return {"message": "تم رفض طلب الإيداع"}
 
+# ==================== Order Routes ====================
+
+@api_router.post("/orders")
+async def create_order(order_data: CreateOrder):
+    # Verify customer
+    customer = await db.users.find_one({"id": order_data.customer_id})
+    if not customer:
+        raise HTTPException(status_code=404, detail="العميل غير موجود")
+    
+    # Calculate total
+    total_amount = sum(item.price * item.quantity for item in order_data.items)
+    
+    # Check wallet balance
+    if customer.get("wallet_balance", 0.0) < total_amount:
+        raise HTTPException(status_code=400, detail="رصيد غير كافي")
+    
+    # Create order
+    order = Order(
+        customer_id=order_data.customer_id,
+        items=[item.dict() for item in order_data.items],
+        total_amount=total_amount,
+        status="pending",
+        delivery_address=order_data.delivery_address
+    )
+    
+    await db.orders.insert_one(order.dict())
+    
+    # Deduct from customer wallet
+    await db.users.update_one(
+        {"id": order_data.customer_id},
+        {"$inc": {"wallet_balance": -total_amount}}
+    )
+    
+    # Create transactions for each merchant
+    for item in order_data.items:
+        item_total = item.price * item.quantity
+        commission = item_total * 0.03
+        
+        # Add to merchant wallet (minus commission)
+        await db.users.update_one(
+            {"id": item.merchant_id},
+            {"$inc": {"wallet_balance": item_total - commission}}
+        )
+        
+        # Create transaction
+        transaction = Transaction(
+            from_user_id=order_data.customer_id,
+            to_user_id=item.merchant_id,
+            amount=item_total,
+            commission=commission,
+            transaction_type="purchase",
+            status="completed",
+            product_id=item.product_id
+        )
+        
+        await db.transactions.insert_one(transaction.dict())
+    
+    return {
+        "message": "تم إنشاء الطلب بنجاح",
+        "order_id": order.id,
+        "total_amount": total_amount
+    }
+
+@api_router.get("/orders/customer/{customer_id}")
+async def get_customer_orders(customer_id: str):
+    orders = await db.orders.find({"customer_id": customer_id}).sort("created_at", -1).to_list(1000)
+    for order in orders:
+        order["_id"] = str(order["_id"])
+    return orders
+
+@api_router.get("/orders/merchant/{merchant_id}")
+async def get_merchant_orders(merchant_id: str):
+    # Get all orders that contain items from this merchant
+    orders = await db.orders.find({
+        "items.merchant_id": merchant_id
+    }).sort("created_at", -1).to_list(1000)
+    
+    # Filter items to show only those for this merchant
+    filtered_orders = []
+    for order in orders:
+        order["_id"] = str(order["_id"])
+        merchant_items = [item for item in order["items"] if item["merchant_id"] == merchant_id]
+        order["items"] = merchant_items
+        order["merchant_total"] = sum(item["price"] * item["quantity"] for item in merchant_items)
+        filtered_orders.append(order)
+    
+    return filtered_orders
+
+@api_router.get("/orders/{order_id}")
+async def get_order(order_id: str):
+    order = await db.orders.find_one({"id": order_id})
+    if not order:
+        raise HTTPException(status_code=404, detail="الطلب غير موجود")
+    
+    order["_id"] = str(order["_id"])
+    return order
+
+@api_router.put("/orders/{order_id}/status")
+async def update_order_status(order_id: str, status: str):
+    valid_statuses = ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+    if status not in valid_statuses:
+        raise HTTPException(status_code=400, detail="حالة غير صالحة")
+    
+    result = await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {"status": status, "updated_at": datetime.utcnow()}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="الطلب غير موجود")
+    
+    return {"message": f"تم تحديث حالة الطلب إلى {status}"}
+
 # ==================== Health Check ====================
 
 @api_router.get("/")
