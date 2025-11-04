@@ -399,6 +399,175 @@ async def get_user_subscription(user_id: str):
     
     return {"has_subscription": False}
 
+# ==================== Admin Routes ====================
+
+@api_router.get("/admin/dashboard")
+async def get_admin_dashboard():
+    # Total users
+    total_users = await db.users.count_documents({})
+    total_customers = await db.users.count_documents({"user_type": "customer"})
+    total_merchants = await db.users.count_documents({"user_type": "merchant"})
+    
+    # Total products
+    total_products = await db.products.count_documents({"is_active": True})
+    
+    # Total transactions and revenue
+    transactions = await db.transactions.find({"transaction_type": "purchase", "status": "completed"}).to_list(10000)
+    total_revenue = sum(txn.get("commission", 0) for txn in transactions)
+    total_sales = sum(txn.get("amount", 0) for txn in transactions)
+    
+    # Active subscriptions
+    active_subscriptions = await db.subscriptions.count_documents(
+        {"is_active": True, "end_date": {"$gt": datetime.utcnow()}}
+    )
+    
+    # Pending withdrawals
+    pending_withdrawals = await db.withdrawal_requests.count_documents({"status": "pending"})
+    
+    return {
+        "users": {
+            "total": total_users,
+            "customers": total_customers,
+            "merchants": total_merchants
+        },
+        "products": {
+            "total": total_products
+        },
+        "financial": {
+            "total_revenue": total_revenue,
+            "total_sales": total_sales,
+            "transactions_count": len(transactions)
+        },
+        "subscriptions": {
+            "active": active_subscriptions
+        },
+        "withdrawals": {
+            "pending": pending_withdrawals
+        }
+    }
+
+@api_router.get("/admin/users")
+async def get_all_users(user_type: Optional[str] = None):
+    query = {}
+    if user_type:
+        query["user_type"] = user_type
+    
+    users = await db.users.find(query).to_list(1000)
+    for user in users:
+        user["_id"] = str(user["_id"])
+    
+    return users
+
+@api_router.post("/admin/users/{user_id}/ban")
+async def ban_user(user_id: str, months: int = 12):
+    from datetime import timedelta
+    ban_until = datetime.utcnow() + timedelta(days=30 * months)
+    
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"is_banned": True, "ban_until": ban_until}}
+    )
+    
+    return {"message": f"تم حظر المستخدم لمدة {months} شهر", "ban_until": ban_until}
+
+@api_router.post("/admin/users/{user_id}/unban")
+async def unban_user(user_id: str):
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"is_banned": False, "ban_until": None}}
+    )
+    
+    return {"message": "تم رفع الحظر عن المستخدم"}
+
+@api_router.get("/admin/products")
+async def get_all_products_admin():
+    products = await db.products.find({}).to_list(10000)
+    for product in products:
+        product["_id"] = str(product["_id"])
+    
+    return products
+
+@api_router.delete("/admin/products/{product_id}")
+async def delete_product_admin(product_id: str):
+    await db.products.update_one(
+        {"id": product_id},
+        {"$set": {"is_active": False}}
+    )
+    
+    return {"message": "تم حذف المنتج بواسطة الإدارة"}
+
+@api_router.get("/admin/transactions")
+async def get_all_transactions():
+    transactions = await db.transactions.find({}).sort("created_at", -1).to_list(1000)
+    for txn in transactions:
+        txn["_id"] = str(txn["_id"])
+    
+    return transactions
+
+@api_router.get("/admin/withdrawals")
+async def get_withdrawal_requests(status: Optional[str] = None):
+    query = {}
+    if status:
+        query["status"] = status
+    
+    withdrawals = await db.withdrawal_requests.find(query).sort("created_at", -1).to_list(1000)
+    for w in withdrawals:
+        w["_id"] = str(w["_id"])
+    
+    return withdrawals
+
+@api_router.post("/admin/withdrawals/{withdrawal_id}/approve")
+async def approve_withdrawal(withdrawal_id: str):
+    await db.withdrawal_requests.update_one(
+        {"transaction_id": withdrawal_id},
+        {"$set": {"status": "approved"}}
+    )
+    
+    return {"message": "تم الموافقة على طلب السحب"}
+
+@api_router.post("/admin/withdrawals/{withdrawal_id}/reject")
+async def reject_withdrawal(withdrawal_id: str):
+    # Find withdrawal request
+    withdrawal = await db.withdrawal_requests.find_one({"transaction_id": withdrawal_id})
+    
+    if withdrawal:
+        # Refund the amount back to user
+        await db.users.update_one(
+            {"id": withdrawal["user_id"]},
+            {"$inc": {"wallet_balance": withdrawal["amount"]}}
+        )
+        
+        # Update withdrawal status
+        await db.withdrawal_requests.update_one(
+            {"transaction_id": withdrawal_id},
+            {"$set": {"status": "rejected"}}
+        )
+    
+    return {"message": "تم رفض طلب السحب وإعادة المبلغ للمستخدم"}
+
+@api_router.get("/admin/revenue")
+async def get_revenue_stats():
+    # Get all purchase transactions
+    transactions = await db.transactions.find(
+        {"transaction_type": "purchase", "status": "completed"}
+    ).to_list(10000)
+    
+    total_commission = sum(txn.get("commission", 0) for txn in transactions)
+    
+    # Get subscription revenue
+    subscriptions = await db.subscriptions.find({}).to_list(10000)
+    subscription_revenue = len(subscriptions) * 500
+    
+    total_revenue = total_commission + subscription_revenue
+    
+    return {
+        "commission_revenue": total_commission,
+        "subscription_revenue": subscription_revenue,
+        "total_revenue": total_revenue,
+        "total_transactions": len(transactions),
+        "total_subscriptions": len(subscriptions)
+    }
+
 # ==================== Health Check ====================
 
 @api_router.get("/")
