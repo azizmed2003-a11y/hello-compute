@@ -4,8 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useUserStore } from '../../store/userStore';
 import axios from 'axios';
 import { router } from 'expo-router';
+import Constants from 'expo-constants';
 
-const EXPO_BACKEND_URL = process.env.EXPO_PUBLIC_API_URL || '';
+const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
 export default function MerchantDashboard() {
   const user = useUserStore((state: any) => state.user);
@@ -23,10 +24,10 @@ export default function MerchantDashboard() {
       setLoading(true);
       
       // Get merchant products
-      const productsRes = await axios.get(`${EXPO_BACKEND_URL}/api/products?merchant_id=${user.id}`);
+      const productsRes = await axios.get(`${API_URL}/api/products?merchant_id=${user.id}`);
       
       // Get merchant orders
-      const ordersRes = await axios.get(`${EXPO_BACKEND_URL}/api/orders/merchant/${user.id}`);
+      const ordersRes = await axios.get(`${API_URL}/api/orders/merchant/${user.id}`);
       const orders = ordersRes.data;
       
       // Calculate stats
