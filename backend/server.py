@@ -870,7 +870,7 @@ async def update_order_status(order_id: str, status: str):
 
 @api_router.get("/")
 async def root():
-    return {"message": "مرحباً بك في PM - سوقك الإلكتروني"}
+    return {"message": "مرحباً بك في سلة التجار - سوقك الإلكتروني"}
 
 app.include_router(api_router)
 
