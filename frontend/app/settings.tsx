@@ -76,7 +76,10 @@ export default function Settings() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>الحساب</Text>
           
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity 
+            style={styles.settingItem}
+            onPress={() => router.push('/edit-profile' as any)}
+          >
             <View style={styles.settingInfo}>
               <Ionicons name="person-circle" size={24} color="#3B82F6" />
               <View style={styles.settingText}>
@@ -87,7 +90,10 @@ export default function Settings() {
             <Ionicons name="chevron-back" size={20} color="#6B7280" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity 
+            style={styles.settingItem}
+            onPress={() => router.push('/privacy' as any)}
+          >
             <View style={styles.settingInfo}>
               <Ionicons name="lock-closed" size={24} color="#10B981" />
               <View style={styles.settingText}>
