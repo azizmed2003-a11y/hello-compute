@@ -419,4 +419,35 @@ const styles = StyleSheet.create({
     color: '#8B5CF6',
     fontWeight: '600',
   },
+  termsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 16,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#374151',
+    backgroundColor: '#1F2937',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: '#8B5CF6',
+    borderColor: '#8B5CF6',
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#D1D5DB',
+    lineHeight: 20,
+  },
+  termsLink: {
+    color: '#8B5CF6',
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
+  },
 });
