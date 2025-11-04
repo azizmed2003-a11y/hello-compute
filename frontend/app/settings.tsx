@@ -11,23 +11,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useThemeStore, getThemeColors } from '../store/themeStore';
 
 export default function Settings() {
   const router = useRouter();
   const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
-  const [darkMode, setDarkMode] = React.useState(true);
-
-  const handleDarkModeToggle = (value: boolean) => {
-    if (!value) {
-      Alert.alert(
-        'الوضع الليلي',
-        'التطبيق مصمم بالكامل بالوضع الليلي لراحة عينيك. الوضع النهاري غير متاح حالياً.',
-        [{ text: 'حسناً' }]
-      );
-    } else {
-      setDarkMode(value);
-    }
-  };
+  const isDark = useThemeStore((state) => state.isDark);
+  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  
+  const colors = getThemeColors(isDark);
 
   return (
     <SafeAreaView style={styles.container}>
