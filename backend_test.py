@@ -11,7 +11,7 @@ from datetime import datetime
 import uuid
 
 # Backend URL from environment
-BACKEND_URL = "https://pm-marketplace.preview.emergentagent.com/api"
+BACKEND_URL = "https://pm-app-platform.preview.emergentagent.com/api"
 
 class PMMarketplaceAPITester:
     def __init__(self):
