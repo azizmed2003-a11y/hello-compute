@@ -77,7 +77,7 @@ export default function Settings() {
             </View>
             <Switch
               value={darkMode}
-              onValueChange={setDarkMode}
+              onValueChange={handleDarkModeToggle}
               trackColor={{ false: '#374151', true: '#8B5CF6' }}
               thumbColor={darkMode ? '#fff' : '#9CA3AF'}
             />
