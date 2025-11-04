@@ -56,6 +56,9 @@ export default function Wallet() {
     }
   };
 
+  const [selectedBank, setSelectedBank] = useState('مصرفي');
+  const banks = ['مصرفي', 'سداد', 'بنكيلي'];
+
   const handleDeposit = async () => {
     if (!amount || parseFloat(amount) <= 0) {
       Alert.alert('خطأ', 'الرجاء إدخال مبلغ صحيح');
@@ -64,14 +67,19 @@ export default function Wallet() {
 
     setLoading(true);
     try {
-      const response = await depositToWallet(user!.id, parseFloat(amount), phoneNumber);
-      Alert.alert('نجح', response.message);
-      updateWalletBalance(response.new_balance);
+      const response = await axios.post(`${API_URL}/api/wallet/deposit-request`, {
+        user_id: user!.id,
+        amount: parseFloat(amount),
+        phone_number: '48994848',
+        bank_name: selectedBank
+      });
+      
+      Alert.alert('تم الإرسال', 'تم إرسال طلب الإيداع. سيتم مراجعته والموافقة عليه قريباً');
       setDepositModal(false);
       setAmount('');
-      fetchTransactions();
+      setSelectedBank('مصرفي');
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل الإيداع');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إرسال الطلب');
     } finally {
       setLoading(false);
     }
