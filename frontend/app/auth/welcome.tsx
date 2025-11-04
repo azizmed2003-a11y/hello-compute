@@ -70,6 +70,14 @@ export default function Welcome() {
             >
               <Text style={styles.secondaryButtonText}>تسجيل الدخول</Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.adminButton}
+              onPress={() => router.push('/(admin)/dashboard')}
+            >
+              <Ionicons name="shield-checkmark" size={20} color="#F59E0B" />
+              <Text style={styles.adminButtonText}>لوحة الإدارة</Text>
+            </TouchableOpacity>
           </View>
         </Animated.View>
       </SafeAreaView>
