@@ -212,6 +212,40 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  adminSection: {
+    paddingHorizontal: 20,
+    marginBottom: 24,
+    marginTop: 8,
+  },
+  adminAccessButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#F59E0B' + '15',
+    padding: 20,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+  },
+  adminAccessContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    flex: 1,
+  },
+  adminAccessText: {
+    flex: 1,
+  },
+  adminAccessTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#F59E0B',
+    marginBottom: 4,
+  },
+  adminAccessSubtitle: {
+    fontSize: 13,
+    color: '#FCD34D',
+  },
   menuSection: {
     paddingHorizontal: 20,
     marginBottom: 24,
