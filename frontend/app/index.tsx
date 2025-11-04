@@ -57,9 +57,9 @@ export default function Index() {
         ]}
       >
         <View style={styles.iconCircle}>
-          <Text style={styles.logoText}>Az</Text>
+          <Text style={styles.logoText}>🛒</Text>
         </View>
-        <Text style={styles.appName}>PM</Text>
+        <Text style={styles.appName}>سلة التجار</Text>
         <Text style={styles.tagline}>سوقك الإلكتروني المميز</Text>
       </Animated.View>
 
