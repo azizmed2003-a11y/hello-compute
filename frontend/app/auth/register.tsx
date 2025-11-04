@@ -90,7 +90,13 @@ export default function Register() {
       });
       
       Alert.alert('نجح', response.message || 'تم التسجيل بنجاح');
-      router.replace('/(tabs)/home');
+      
+      // Redirect based on user type
+      if (userType === 'merchant') {
+        router.replace('/(merchant)/dashboard');
+      } else {
+        router.replace('/(tabs)/home');
+      }
     } catch (error: any) {
       Alert.alert('خطأ', error.response?.data?.detail || 'فشل التسجيل');
     } finally {
