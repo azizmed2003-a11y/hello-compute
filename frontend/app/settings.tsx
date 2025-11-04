@@ -109,7 +109,10 @@ export default function Settings() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>التطبيق</Text>
           
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity 
+            style={styles.settingItem}
+            onPress={() => router.push('/language' as any)}
+          >
             <View style={styles.settingInfo}>
               <Ionicons name="language" size={24} color="#EF4444" />
               <View style={styles.settingText}>
