@@ -415,4 +415,28 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     marginTop: 16,
   },
+  freezeButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#F59E0B' + '20',
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+  },
+  freezeButtonText: {
+    fontSize: 14,
+    color: '#F59E0B',
+    fontWeight: '600',
+  },
+  unfreezeButton: {
+    backgroundColor: '#3B82F6' + '20',
+    borderColor: '#3B82F6',
+  },
+  unfreezeButtonText: {
+    color: '#3B82F6',
+  },
 });
