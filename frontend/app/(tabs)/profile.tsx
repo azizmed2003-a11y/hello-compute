@@ -132,11 +132,29 @@ export default function Profile() {
           </TouchableOpacity>
         </View>
 
-        {/* Logout Button - More Prominent */}
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out" size={28} color="#fff" />
-          <Text style={styles.logoutText}>تسجيل الخروج</Text>
-        </TouchableOpacity>
+        {/* Account Actions */}
+        <View style={styles.accountActions}>
+          <TouchableOpacity 
+            style={styles.switchAccountButton} 
+            onPress={() => {
+              logout();
+              router.replace('/auth/login');
+            }}
+          >
+            <Ionicons name="swap-horizontal" size={24} color="#8B5CF6" />
+            <Text style={styles.switchAccountText}>التبديل بين حسابي</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.createAccountButton}
+            onPress={() => {
+              router.push('/auth/register');
+            }}
+          >
+            <Ionicons name="person-add" size={24} color="#10B981" />
+            <Text style={styles.createAccountText}>إنشاء حساب جديد</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* App Info */}
         <View style={styles.appInfo}>
