@@ -244,6 +244,19 @@ async def get_product(product_id: str):
     product["_id"] = str(product["_id"])
     return product
 
+@api_router.put("/products/{product_id}")
+async def update_product(product_id: str, merchant_id: str, product_data: ProductUpdate):
+    product = await db.products.find_one({"id": product_id, "merchant_id": merchant_id})
+    if not product:
+        raise HTTPException(status_code=404, detail="المنتج غير موجود أو ليس لديك صلاحية")
+    
+    # Build update dict
+    update_data = {k: v for k, v in product_data.dict().items() if v is not None}
+    if update_data:
+        await db.products.update_one({"id": product_id}, {"$set": update_data})
+    
+    return {"message": "تم تحديث المنتج بنجاح"}
+
 @api_router.delete("/products/{product_id}")
 async def delete_product(product_id: str, merchant_id: str):
     product = await db.products.find_one({"id": product_id, "merchant_id": merchant_id})
