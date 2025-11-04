@@ -181,4 +181,20 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
   },
+  adminButton: {
+    backgroundColor: '#374151',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+  },
+  adminButtonText: {
+    color: '#F59E0B',
+    fontSize: 15,
+    fontWeight: '600',
+  },
 });
