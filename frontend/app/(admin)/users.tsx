@@ -74,6 +74,30 @@ export default function AdminUsers() {
     }
   };
 
+  const handleFreezeFunds = (userId: string, userName: string, isFrozen: boolean) => {
+    const action = isFrozen ? 'إلغاء تجميد' : 'تجميد';
+    Alert.alert(
+      `${action} أموال المستخدم`,
+      `هل تريد ${action} أموال ${userName}؟`,
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: action,
+          onPress: async () => {
+            try {
+              const endpoint = isFrozen ? 'unfreeze-funds' : 'freeze-funds';
+              await axios.post(`${API_URL}/api/admin/users/${userId}/${endpoint}`);
+              Alert.alert('نجح', `تم ${action} أموال المستخدم`);
+              fetchUsers();
+            } catch (error) {
+              Alert.alert('خطأ', `فشل ${action} الأموال`);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const renderUser = ({ item }: any) => (
     <View style={styles.userCard}>
       <View style={styles.userHeader}>
