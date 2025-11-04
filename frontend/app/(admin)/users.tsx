@@ -126,6 +126,16 @@ export default function AdminUsers() {
             <Text style={styles.banButtonText}>حظر</Text>
           </TouchableOpacity>
         )}
+        
+        <TouchableOpacity
+          style={[styles.freezeButton, item.funds_frozen && styles.unfreezeButton]}
+          onPress={() => handleFreezeFunds(item.id, item.full_name, item.funds_frozen)}
+        >
+          <Ionicons name="snow" size={20} color={item.funds_frozen ? "#3B82F6" : "#F59E0B"} />
+          <Text style={[styles.freezeButtonText, item.funds_frozen && styles.unfreezeButtonText]}>
+            {item.funds_frozen ? 'إلغاء التجميد' : 'تجميد الأموال'}
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
