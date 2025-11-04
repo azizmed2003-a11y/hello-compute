@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Language } from '../constants/translations';
 
@@ -16,7 +16,7 @@ export const useLanguageStore = create<LanguageStore>()(
     }),
     {
       name: 'language-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: AsyncStorage,
     }
   )
 );
