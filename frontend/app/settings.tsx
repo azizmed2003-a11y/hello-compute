@@ -16,6 +16,18 @@ export default function Settings() {
   const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
   const [darkMode, setDarkMode] = React.useState(true);
 
+  const handleDarkModeToggle = (value: boolean) => {
+    if (!value) {
+      Alert.alert(
+        'الوضع الليلي',
+        'التطبيق مصمم بالكامل بالوضع الليلي لراحة عينيك. الوضع النهاري غير متاح حالياً.',
+        [{ text: 'حسناً' }]
+      );
+    } else {
+      setDarkMode(value);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
