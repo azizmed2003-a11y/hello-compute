@@ -100,40 +100,20 @@ export default function AddAddress() {
       </View>
 
       <View style={styles.mapContainer}>
-        {Platform.OS !== 'web' ? (
-          <>
-            <MapView
-              style={styles.map}
-              region={region}
-              onPress={(e) => setMarkerPosition(e.nativeEvent.coordinate)}
-            >
-              <Marker
-                coordinate={markerPosition}
-                draggable
-                onDragEnd={(e) => setMarkerPosition(e.nativeEvent.coordinate)}
-              >
-                <View style={styles.markerContainer}>
-                  <Ionicons name="location" size={40} color="#EF4444" />
-                </View>
-              </Marker>
-            </MapView>
-            
-            <TouchableOpacity
-              style={styles.currentLocationButton}
-              onPress={getCurrentLocation}
-            >
-              <Ionicons name="locate" size={24} color="#8B5CF6" />
-            </TouchableOpacity>
-          </>
-        ) : (
-          <View style={styles.webMapPlaceholder}>
-            <Ionicons name="map" size={64} color="#8B5CF6" />
-            <Text style={styles.webMapText}>الخريطة متاحة على تطبيق الجوال</Text>
-            <Text style={styles.webMapSubtext}>
-              افتح التطبيق على هاتفك لاستخدام الخريطة
-            </Text>
-          </View>
-        )}
+        <View style={styles.webMapPlaceholder}>
+          <Ionicons name="map" size={64} color="#8B5CF6" />
+          <Text style={styles.webMapText}>الموقع الحالي</Text>
+          <Text style={styles.webMapSubtext}>
+            {markerPosition.latitude.toFixed(6)}, {markerPosition.longitude.toFixed(6)}
+          </Text>
+          <TouchableOpacity
+            style={styles.getCurrentLocationButton}
+            onPress={getCurrentLocation}
+          >
+            <Ionicons name="locate" size={20} color="#fff" />
+            <Text style={styles.getCurrentLocationText}>الحصول على موقعي</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.formContainer}>
