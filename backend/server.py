@@ -568,6 +568,148 @@ async def get_revenue_stats():
         "total_subscriptions": len(subscriptions)
     }
 
+@api_router.post("/admin/users/{user_id}/freeze-funds")
+async def freeze_user_funds(user_id: str):
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"funds_frozen": True}}
+    )
+    
+    return {"message": "تم تجميد أموال المستخدم"}
+
+@api_router.post("/admin/users/{user_id}/unfreeze-funds")
+async def unfreeze_user_funds(user_id: str):
+    await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"funds_frozen": False}}
+    )
+    
+    return {"message": "تم إلغاء تجميد أموال المستخدم"}
+
+@api_router.post("/admin/create-dummy-users")
+async def create_dummy_users():
+    # Create 2 dummy users
+    dummy_users = [
+        {
+            "id": str(uuid.uuid4()),
+            "phone": "22334455",
+            "email": "ahmed@test.com",
+            "full_name": "أحمد محمد",
+            "user_type": "customer",
+            "wallet_balance": 5000.0,
+            "is_verified": True,
+            "is_banned": False,
+            "funds_frozen": False,
+            "created_at": datetime.utcnow()
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "phone": "33445566",
+            "email": "fatima@merchant.com",
+            "full_name": "فاطمة علي",
+            "user_type": "merchant",
+            "wallet_balance": 12000.0,
+            "is_verified": True,
+            "is_banned": False,
+            "funds_frozen": False,
+            "created_at": datetime.utcnow()
+        }
+    ]
+    
+    await db.users.insert_many(dummy_users)
+    
+    return {
+        "message": "تم إنشاء المستخدمين الوهميين",
+        "users": [{"name": u["full_name"], "phone": u["phone"], "type": u["user_type"]} for u in dummy_users]
+    }
+
+# Deposit Request Model
+class DepositRequest(BaseModel):
+    user_id: str
+    amount: float
+    phone_number: str
+    bank_name: str  # مصرفي، سداد، بنكيلي
+    status: str = "pending"
+
+@api_router.post("/wallet/deposit-request")
+async def create_deposit_request(deposit_data: DepositRequest):
+    user = await db.users.find_one({"id": deposit_data.user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    deposit_request = {
+        "id": str(uuid.uuid4()),
+        "user_id": deposit_data.user_id,
+        "user_name": user.get("full_name"),
+        "amount": deposit_data.amount,
+        "phone_number": deposit_data.phone_number,
+        "bank_name": deposit_data.bank_name,
+        "status": "pending",
+        "created_at": datetime.utcnow()
+    }
+    
+    await db.deposit_requests.insert_one(deposit_request)
+    
+    return {
+        "message": "تم إرسال طلب الإيداع. سيتم التحقق منه قريباً",
+        "request_id": deposit_request["id"]
+    }
+
+@api_router.get("/admin/deposit-requests")
+async def get_deposit_requests(status: Optional[str] = None):
+    query = {}
+    if status:
+        query["status"] = status
+    
+    deposits = await db.deposit_requests.find(query).sort("created_at", -1).to_list(1000)
+    for d in deposits:
+        d["_id"] = str(d["_id"])
+    
+    return deposits
+
+@api_router.post("/admin/deposit-requests/{request_id}/approve")
+async def approve_deposit_request(request_id: str):
+    # Find deposit request
+    deposit = await db.deposit_requests.find_one({"id": request_id})
+    
+    if not deposit:
+        raise HTTPException(status_code=404, detail="طلب الإيداع غير موجود")
+    
+    # Add funds to user wallet
+    await db.users.update_one(
+        {"id": deposit["user_id"]},
+        {"$inc": {"wallet_balance": deposit["amount"]}}
+    )
+    
+    # Create transaction
+    transaction = Transaction(
+        from_user_id="system",
+        to_user_id=deposit["user_id"],
+        amount=deposit["amount"],
+        commission=0,
+        transaction_type="deposit",
+        status="completed"
+    )
+    
+    await db.transactions.insert_one(transaction.dict())
+    
+    # Update deposit request status
+    await db.deposit_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "approved", "approved_at": datetime.utcnow()}}
+    )
+    
+    return {"message": "تم الموافقة على طلب الإيداع وإضافة المبلغ للمحفظة"}
+
+@api_router.post("/admin/deposit-requests/{request_id}/reject")
+async def reject_deposit_request(request_id: str):
+    await db.deposit_requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "rejected", "rejected_at": datetime.utcnow()}}
+    )
+    
+    return {"message": "تم رفض طلب الإيداع"}
+
 # ==================== Health Check ====================
 
 @api_router.get("/")
