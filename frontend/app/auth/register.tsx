@@ -30,6 +30,7 @@ export default function Register() {
   const [idCardImage, setIdCardImage] = useState<string>('');
   const [profileImage, setProfileImage] = useState<string>('');
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const pickImage = async (type: 'id_card' | 'profile') => {
     const result = await ImagePicker.launchImageLibraryAsync({
