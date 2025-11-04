@@ -115,7 +115,10 @@ export default function Profile() {
             <Ionicons name="chevron-back" size={20} color="#6B7280" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity 
+            style={styles.menuItem}
+            onPress={() => router.push('/help' as any)}
+          >
             <View style={styles.menuItemLeft}>
               <Ionicons name="help-circle" size={24} color="#3B82F6" />
               <Text style={styles.menuItemText}>المساعدة والدعم</Text>
