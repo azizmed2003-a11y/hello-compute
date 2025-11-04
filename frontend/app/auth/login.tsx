@@ -41,7 +41,15 @@ export default function Login() {
       });
       
       Alert.alert('نجح', response.message || 'تم تسجيل الدخول بنجاح');
-      router.replace('/(tabs)/home');
+      
+      // Redirect based on user type
+      if (response.user_type === 'merchant') {
+        router.replace('/(merchant)/dashboard');
+      } else if (response.user_type === 'admin') {
+        router.replace('/(admin)/dashboard');
+      } else {
+        router.replace('/(tabs)/home');
+      }
     } catch (error: any) {
       Alert.alert('خطأ', error.response?.data?.detail || 'فشل تسجيل الدخول');
     } finally {
