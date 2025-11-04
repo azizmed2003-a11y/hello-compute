@@ -1,6 +1,4 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Language } from '../constants/translations';
 
 interface LanguageStore {
@@ -8,15 +6,7 @@ interface LanguageStore {
   setLanguage: (language: Language) => void;
 }
 
-export const useLanguageStore = create<LanguageStore>()(
-  persist(
-    (set) => ({
-      language: 'ar',
-      setLanguage: (language) => set({ language }),
-    }),
-    {
-      name: 'language-storage',
-      storage: AsyncStorage,
-    }
-  )
-);
+export const useLanguageStore = create<LanguageStore>()((set) => ({
+  language: 'ar',
+  setLanguage: (language) => set({ language }),
+}));
