@@ -61,6 +61,23 @@ export default function Profile() {
           </View>
         </View>
 
+        {/* Admin Access - Special Section */}
+        <View style={styles.adminSection}>
+          <TouchableOpacity
+            style={styles.adminAccessButton}
+            onPress={() => router.push('/(admin)/dashboard' as any)}
+          >
+            <View style={styles.adminAccessContent}>
+              <Ionicons name="shield-checkmark" size={32} color="#F59E0B" />
+              <View style={styles.adminAccessText}>
+                <Text style={styles.adminAccessTitle}>لوحة الإدارة</Text>
+                <Text style={styles.adminAccessSubtitle}>الوصول إلى لوحة التحكم</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-back" size={24} color="#F59E0B" />
+          </TouchableOpacity>
+        </View>
+
         {/* Menu Items */}
         <View style={styles.menuSection}>
           {user?.user_type === 'merchant' && (
@@ -115,9 +132,9 @@ export default function Profile() {
           </TouchableOpacity>
         </View>
 
-        {/* Logout Button */}
+        {/* Logout Button - More Prominent */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Ionicons name="log-out" size={24} color="#EF4444" />
+          <Ionicons name="log-out" size={28} color="#fff" />
           <Text style={styles.logoutText}>تسجيل الخروج</Text>
         </TouchableOpacity>
 
