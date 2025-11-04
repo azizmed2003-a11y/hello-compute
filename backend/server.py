@@ -30,10 +30,11 @@ class UserRegister(BaseModel):
     phone: str
     email: Optional[str] = None
     full_name: str
-    user_type: str  # "customer" or "merchant"
+    user_type: str  # "customer", "merchant", or "admin"
     # For merchant additional fields
     id_card_image: Optional[str] = None  # base64
     profile_image: Optional[str] = None  # base64
+    admin_password: Optional[str] = None  # For admin registration
 
 class UserLogin(BaseModel):
     phone: str
