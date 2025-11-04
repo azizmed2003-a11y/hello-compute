@@ -67,9 +67,13 @@ export default function AdminDashboard() {
             <Text style={styles.title}>لوحة التحكم</Text>
             <Text style={styles.subtitle}>مرحباً بك في إدارة PM</Text>
           </View>
-          <View style={styles.adminBadge}>
-            <Ionicons name="shield-checkmark" size={28} color="#F59E0B" />
-          </View>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => router.replace('/(tabs)/home')}
+          >
+            <Ionicons name="arrow-forward" size={24} color="#F59E0B" />
+            <Text style={styles.backButtonText}>التطبيق</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Revenue Card */}
