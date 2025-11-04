@@ -6,6 +6,7 @@ import { useUserStore } from '../store/userStore';
 export default function Index() {
   const router = useRouter();
   const isAuthenticated = useUserStore((state) => state.isAuthenticated);
+  const user = useUserStore((state) => state.user);
   const scaleAnim = new Animated.Value(0);
   const fadeAnim = new Animated.Value(0);
 
@@ -27,15 +28,22 @@ export default function Index() {
 
     // Navigate after 2.5 seconds
     const timer = setTimeout(() => {
-      if (isAuthenticated) {
-        router.replace('/(tabs)/home');
+      if (isAuthenticated && user) {
+        // Redirect based on user type
+        if (user.user_type === 'merchant') {
+          router.replace('/(merchant)/dashboard');
+        } else if (user.user_type === 'admin') {
+          router.replace('/(admin)/dashboard');
+        } else {
+          router.replace('/(tabs)/home');
+        }
       } else {
         router.replace('/auth/welcome');
       }
     }, 2500);
 
     return () => clearTimeout(timer);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user]);
 
   return (
     <View style={styles.container}>
