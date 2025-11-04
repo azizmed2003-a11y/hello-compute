@@ -123,7 +123,10 @@ export default function Profile() {
             <Ionicons name="chevron-back" size={20} color="#6B7280" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <TouchableOpacity 
+            style={styles.menuItem}
+            onPress={() => router.push('/settings' as any)}
+          >
             <View style={styles.menuItemLeft}>
               <Ionicons name="settings" size={24} color="#6B7280" />
               <Text style={styles.menuItemText}>الإعدادات</Text>
