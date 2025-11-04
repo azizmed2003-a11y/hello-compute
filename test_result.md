@@ -101,3 +101,134 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "بناء تطبيق PM marketplace - سوق إلكتروني متكامل مع محفظة رقمية، أقسام متعددة، وخرائط"
+
+backend:
+  - task: "User Registration and Login"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تنفيذ API للتسجيل والدخول مع دعم نوعين من المستخدمين (عميل/تاجر)"
+        
+  - task: "Product Management APIs"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تنفيذ CRUD operations للمنتجات مع دعم 4 فئات"
+        
+  - task: "Wallet and Transaction APIs"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تنفيذ المحفظة مع الإيداع والسحب وتتبع المعاملات مع خصم 3%"
+        
+  - task: "Address Management APIs"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم تنفيذ API لحفظ واسترجاع العناوين"
+
+frontend:
+  - task: "Authentication Flow (Welcome, Login, Register)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/auth/"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم بناء شاشات التوثيق مع واجهة جميلة ورفع الصور للتجار"
+        
+  - task: "Home Screen with Products Display"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/home.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "شاشة رئيسية مع عرض المنتجات وفلاتر الأقسام"
+        
+  - task: "Categories Screen"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/categories.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "شاشة الأقسام مع التصفية حسب الفئة"
+        
+  - task: "Wallet Screen with Transactions"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/wallet.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "شاشة المحفظة مع الإيداع والسحب وعرض المعاملات"
+        
+  - task: "Profile Screen"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/profile.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "شاشة الملف الشخصي مع القوائم الأساسية"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "User Registration and Login"
+    - "Product Management APIs"
+    - "Wallet and Transaction APIs"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "تم بناء النسخة الأولية من تطبيق PM. الميزات الأساسية المطبقة: التسجيل/الدخول، عرض المنتجات، المحفظة، والملف الشخصي. جاهز للاختبار."
