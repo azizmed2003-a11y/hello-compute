@@ -18,6 +18,7 @@ const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.
 const { width } = Dimensions.get('window');
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const [stats, setStats] = useState<any>(null);
   const [revenue, setRevenue] = useState<any>(null);
   const [refreshing, setRefreshing] = useState(false);
