@@ -116,11 +116,14 @@ export default function Profile() {
           </TouchableOpacity>
 
           <TouchableOpacity 
-            style={styles.notificationButton}
-            onPress={() => router.push('/notifications' as any)}
+            style={styles.menuItem}
+            onPress={() => router.push('/help' as any)}
           >
-            <Ionicons name="notifications-outline" size={24} color="#fff" />
-            <View style={styles.notificationBadge} />
+            <View style={styles.menuItemLeft}>
+              <Ionicons name="help-circle" size={24} color="#3B82F6" />
+              <Text style={styles.menuItemText}>المساعدة والدعم</Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#6B7280" />
           </TouchableOpacity>
 
           <TouchableOpacity 
