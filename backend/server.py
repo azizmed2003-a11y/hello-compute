@@ -81,10 +81,40 @@ class ProductCreate(BaseModel):
     description: str
     category: str
     price: float
+    quantity: int = 1
     images: List[str] = []
     video: Optional[str] = None
     country_of_origin: Optional[str] = None
     condition_details: Optional[str] = None
+
+class ProductUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    price: Optional[float] = None
+    quantity: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class OrderItem(BaseModel):
+    product_id: str
+    product_title: str
+    quantity: int
+    price: float
+    merchant_id: str
+
+class Order(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    customer_id: str
+    items: List[OrderItem]
+    total_amount: float
+    status: str  # "pending", "confirmed", "shipped", "delivered", "cancelled"
+    delivery_address: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+class CreateOrder(BaseModel):
+    customer_id: str
+    items: List[OrderItem]
+    delivery_address: Optional[str] = None
 
 class Transaction(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
