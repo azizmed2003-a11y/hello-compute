@@ -6,7 +6,7 @@ import axios from 'axios';
 import { useCartStore } from '../store/cartStore';
 import { useUserStore } from '../store/userStore';
 
-const EXPO_BACKEND_URL = process.env.EXPO_PUBLIC_API_URL || '';
+const EXPO_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL || '';
 
 export default function ProductDetails() {
   const { id } = useLocalSearchParams();
