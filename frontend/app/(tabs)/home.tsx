@@ -91,7 +91,10 @@ export default function Home() {
           <Text style={styles.greeting}>مرحباً، {user?.full_name || 'ضيف'}</Text>
           <Text style={styles.subtitle}>اكتشف أفضل المنتجات</Text>
         </View>
-        <TouchableOpacity style={styles.notificationButton}>
+        <TouchableOpacity 
+          style={styles.notificationButton}
+          onPress={() => router.push('/notifications' as any)}
+        >
           <Ionicons name="notifications-outline" size={24} color="#fff" />
           <View style={styles.notificationBadge} />
         </TouchableOpacity>
