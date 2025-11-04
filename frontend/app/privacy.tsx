@@ -136,13 +136,16 @@ export default function Privacy() {
             <Ionicons name="chevron-back" size={20} color="#6B7280" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.settingItem}>
+          <TouchableOpacity 
+            style={styles.settingItem}
+            onPress={() => router.push('/terms' as any)}
+          >
             <View style={styles.settingInfo}>
               <Ionicons name="newspaper" size={24} color="#9CA3AF" />
               <View style={styles.settingText}>
                 <Text style={styles.settingLabel}>شروط الاستخدام</Text>
                 <Text style={styles.settingDescription}>
-                  شروط وأحكام التطبيق
+                  عقد استخدام المنصة والأحكام
                 </Text>
               </View>
             </View>
