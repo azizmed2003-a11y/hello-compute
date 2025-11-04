@@ -236,6 +236,25 @@ export default function Register() {
               </>
             )}
 
+            {/* Terms Acceptance */}
+            <TouchableOpacity
+              style={styles.termsContainer}
+              onPress={() => setAcceptedTerms(!acceptedTerms)}
+            >
+              <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
+                {acceptedTerms && <Ionicons name="checkmark" size={16} color="#fff" />}
+              </View>
+              <Text style={styles.termsText}>
+                أوافق على{' '}
+                <Text
+                  style={styles.termsLink}
+                  onPress={() => router.push('/terms' as any)}
+                >
+                  شروط وأحكام الاستخدام
+                </Text>
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={[styles.registerButton, loading && styles.registerButtonDisabled]}
               onPress={handleRegister}
