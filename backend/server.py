@@ -1,15 +1,16 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Form
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional
 import uuid
 from datetime import datetime
-
+from bson import ObjectId
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,40 +20,390 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# ==================== Models ====================
 
-# Define Models
-class StatusCheck(BaseModel):
+class UserRegister(BaseModel):
+    phone: str
+    email: Optional[str] = None
+    full_name: str
+    user_type: str  # "customer" or "merchant"
+    # For merchant additional fields
+    id_card_image: Optional[str] = None  # base64
+    profile_image: Optional[str] = None  # base64
+
+class UserLogin(BaseModel):
+    phone: str
+
+class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    phone: str
+    email: Optional[str] = None
+    full_name: str
+    user_type: str
+    id_card_image: Optional[str] = None
+    profile_image: Optional[str] = None
+    is_verified: bool = False
+    is_banned: bool = False
+    ban_until: Optional[datetime] = None
+    wallet_balance: float = 0.0
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class Address(BaseModel):
+    user_id: str
+    address_text: str
+    latitude: float
+    longitude: float
+    address_type: str  # "home" or "shop"
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
-# Add your routes to the router instead of directly to app
+class Product(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    merchant_id: str
+    title: str
+    description: str
+    category: str  # "food", "electronics_new", "electronics_used", "home"
+    price: float
+    images: List[str] = []  # base64 images
+    video: Optional[str] = None  # base64 video
+    country_of_origin: Optional[str] = None
+    condition_details: Optional[str] = None  # Required for used electronics
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    is_active: bool = True
+
+class ProductCreate(BaseModel):
+    merchant_id: str
+    title: str
+    description: str
+    category: str
+    price: float
+    images: List[str] = []
+    video: Optional[str] = None
+    country_of_origin: Optional[str] = None
+    condition_details: Optional[str] = None
+
+class Transaction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    from_user_id: str
+    to_user_id: str
+    amount: float
+    commission: float  # 3%
+    transaction_type: str  # "purchase", "withdrawal", "deposit"
+    status: str  # "pending", "completed", "failed"
+    product_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class Subscription(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    amount: float = 500.0
+    start_date: datetime = Field(default_factory=datetime.utcnow)
+    end_date: datetime
+    is_active: bool = True
+
+class WithdrawalRequest(BaseModel):
+    user_id: str
+    amount: float
+    current_photo: str  # base64
+    phone_number: str
+
+# ==================== User Routes ====================
+
+@api_router.post("/register")
+async def register_user(user_data: UserRegister):
+    # Check if user already exists
+    existing_user = await db.users.find_one({"phone": user_data.phone})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="رقم الهاتف مسجل مسبقاً")
+    
+    # Validate merchant requirements
+    if user_data.user_type == "merchant":
+        if not user_data.id_card_image or not user_data.profile_image or not user_data.email:
+            raise HTTPException(status_code=400, detail="التاجر يحتاج: صورة بطاقة الهوية، صورة شخصية، والإيميل")
+    
+    user = User(**user_data.dict())
+    await db.users.insert_one(user.dict())
+    
+    return {"message": "تم التسجيل بنجاح", "user_id": user.id, "user_type": user.user_type}
+
+@api_router.post("/login")
+async def login_user(login_data: UserLogin):
+    user = await db.users.find_one({"phone": login_data.phone})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    if user.get("is_banned", False):
+        raise HTTPException(status_code=403, detail="الحساب محظور")
+    
+    return {
+        "message": "تم تسجيل الدخول بنجاح",
+        "user_id": user["id"],
+        "user_type": user["user_type"],
+        "full_name": user["full_name"],
+        "wallet_balance": user.get("wallet_balance", 0.0)
+    }
+
+@api_router.get("/user/{user_id}")
+async def get_user(user_id: str):
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    user["_id"] = str(user["_id"])
+    return user
+
+# ==================== Address Routes ====================
+
+@api_router.post("/address")
+async def save_address(address_data: Address):
+    await db.addresses.insert_one(address_data.dict())
+    return {"message": "تم حفظ العنوان بنجاح"}
+
+@api_router.get("/address/{user_id}")
+async def get_user_addresses(user_id: str):
+    addresses = await db.addresses.find({"user_id": user_id}).to_list(100)
+    for addr in addresses:
+        addr["_id"] = str(addr["_id"])
+    return addresses
+
+# ==================== Product Routes ====================
+
+@api_router.post("/products")
+async def create_product(product_data: ProductCreate):
+    # Verify merchant
+    merchant = await db.users.find_one({"id": product_data.merchant_id, "user_type": "merchant"})
+    if not merchant:
+        raise HTTPException(status_code=403, detail="فقط التجار يمكنهم إضافة منتجات")
+    
+    # Validate used electronics
+    if product_data.category == "electronics_used" and not product_data.condition_details:
+        raise HTTPException(status_code=400, detail="يجب ذكر جميع المعلومات للأجهزة المستخدمة وإلا سيتم حظرك لمدة 12 شهر")
+    
+    # Validate images and video
+    if len(product_data.images) > 10:
+        raise HTTPException(status_code=400, detail="الحد الأقصى 10 صور لكل منتج")
+    
+    product = Product(**product_data.dict())
+    await db.products.insert_one(product.dict())
+    
+    return {"message": "تم إضافة المنتج بنجاح", "product_id": product.id}
+
+@api_router.get("/products")
+async def get_products(category: Optional[str] = None, merchant_id: Optional[str] = None):
+    query = {"is_active": True}
+    if category:
+        query["category"] = category
+    if merchant_id:
+        query["merchant_id"] = merchant_id
+    
+    products = await db.products.find(query).to_list(1000)
+    for product in products:
+        product["_id"] = str(product["_id"])
+    return products
+
+@api_router.get("/products/{product_id}")
+async def get_product(product_id: str):
+    product = await db.products.find_one({"id": product_id})
+    if not product:
+        raise HTTPException(status_code=404, detail="المنتج غير موجود")
+    
+    product["_id"] = str(product["_id"])
+    return product
+
+@api_router.delete("/products/{product_id}")
+async def delete_product(product_id: str, merchant_id: str):
+    product = await db.products.find_one({"id": product_id, "merchant_id": merchant_id})
+    if not product:
+        raise HTTPException(status_code=404, detail="المنتج غير موجود أو ليس لديك صلاحية")
+    
+    await db.products.update_one({"id": product_id}, {"$set": {"is_active": False}})
+    return {"message": "تم حذف المنتج بنجاح"}
+
+# ==================== Transaction & Wallet Routes ====================
+
+@api_router.post("/purchase")
+async def purchase_product(buyer_id: str, product_id: str):
+    # Get product
+    product = await db.products.find_one({"id": product_id, "is_active": True})
+    if not product:
+        raise HTTPException(status_code=404, detail="المنتج غير موجود")
+    
+    # Get buyer and seller
+    buyer = await db.users.find_one({"id": buyer_id})
+    seller = await db.users.find_one({"id": product["merchant_id"]})
+    
+    if not buyer or not seller:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    amount = product["price"]
+    commission = amount * 0.03  # 3%
+    
+    # Check buyer balance
+    if buyer.get("wallet_balance", 0.0) < amount:
+        raise HTTPException(status_code=400, detail="رصيد غير كافي")
+    
+    # Update balances
+    await db.users.update_one(
+        {"id": buyer_id},
+        {"$inc": {"wallet_balance": -amount}}
+    )
+    
+    await db.users.update_one(
+        {"id": seller["id"]},
+        {"$inc": {"wallet_balance": amount - commission}}
+    )
+    
+    # Create transaction
+    transaction = Transaction(
+        from_user_id=buyer_id,
+        to_user_id=seller["id"],
+        amount=amount,
+        commission=commission,
+        transaction_type="purchase",
+        status="completed",
+        product_id=product_id
+    )
+    
+    await db.transactions.insert_one(transaction.dict())
+    
+    return {
+        "message": "تمت عملية الشراء بنجاح",
+        "transaction_id": transaction.id,
+        "new_balance": buyer.get("wallet_balance", 0.0) - amount
+    }
+
+@api_router.post("/wallet/deposit")
+async def deposit_to_wallet(user_id: str, amount: float, phone_number: str):
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    # Update wallet
+    await db.users.update_one(
+        {"id": user_id},
+        {"$inc": {"wallet_balance": amount}}
+    )
+    
+    # Create transaction
+    transaction = Transaction(
+        from_user_id="system",
+        to_user_id=user_id,
+        amount=amount,
+        commission=0,
+        transaction_type="deposit",
+        status="completed"
+    )
+    
+    await db.transactions.insert_one(transaction.dict())
+    
+    return {"message": "تم إيداع المبلغ بنجاح", "new_balance": user.get("wallet_balance", 0.0) + amount}
+
+@api_router.post("/wallet/withdraw")
+async def withdraw_from_wallet(withdrawal_data: WithdrawalRequest):
+    user = await db.users.find_one({"id": withdrawal_data.user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    if user.get("wallet_balance", 0.0) < withdrawal_data.amount:
+        raise HTTPException(status_code=400, detail="رصيد غير كافي")
+    
+    if not withdrawal_data.current_photo:
+        raise HTTPException(status_code=400, detail="يجب إرفاق صورة حالية للسحب")
+    
+    # Update wallet
+    await db.users.update_one(
+        {"id": withdrawal_data.user_id},
+        {"$inc": {"wallet_balance": -withdrawal_data.amount}}
+    )
+    
+    # Create transaction
+    transaction = Transaction(
+        from_user_id=withdrawal_data.user_id,
+        to_user_id="system",
+        amount=withdrawal_data.amount,
+        commission=0,
+        transaction_type="withdrawal",
+        status="completed"
+    )
+    
+    await db.transactions.insert_one(transaction.dict())
+    
+    # Store withdrawal request with photo
+    await db.withdrawal_requests.insert_one({
+        "transaction_id": transaction.id,
+        "user_id": withdrawal_data.user_id,
+        "amount": withdrawal_data.amount,
+        "phone_number": withdrawal_data.phone_number,
+        "current_photo": withdrawal_data.current_photo,
+        "created_at": datetime.utcnow(),
+        "status": "pending"
+    })
+    
+    return {"message": "تم تقديم طلب السحب بنجاح. سيتم التحويل خلال يوم واحد", "new_balance": user.get("wallet_balance", 0.0) - withdrawal_data.amount}
+
+@api_router.get("/transactions/{user_id}")
+async def get_user_transactions(user_id: str):
+    transactions = await db.transactions.find(
+        {"$or": [{"from_user_id": user_id}, {"to_user_id": user_id}]}
+    ).sort("created_at", -1).to_list(1000)
+    
+    for txn in transactions:
+        txn["_id"] = str(txn["_id"])
+    
+    return transactions
+
+# ==================== Subscription Routes ====================
+
+@api_router.post("/subscription")
+async def create_subscription(user_id: str):
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    
+    # Check balance
+    if user.get("wallet_balance", 0.0) < 500:
+        raise HTTPException(status_code=400, detail="رصيد غير كافي. الاشتراك الشهري 500 أوقية")
+    
+    # Deduct from wallet
+    await db.users.update_one(
+        {"id": user_id},
+        {"$inc": {"wallet_balance": -500}}
+    )
+    
+    # Create subscription
+    from datetime import timedelta
+    end_date = datetime.utcnow() + timedelta(days=30)
+    
+    subscription = Subscription(
+        user_id=user_id,
+        end_date=end_date
+    )
+    
+    await db.subscriptions.insert_one(subscription.dict())
+    
+    return {"message": "تم الاشتراك بنجاح! تستمتع الآن بالخصومات المميزة", "end_date": end_date}
+
+@api_router.get("/subscription/{user_id}")
+async def get_user_subscription(user_id: str):
+    subscription = await db.subscriptions.find_one(
+        {"user_id": user_id, "is_active": True, "end_date": {"$gt": datetime.utcnow()}}
+    )
+    
+    if subscription:
+        subscription["_id"] = str(subscription["_id"])
+        return {"has_subscription": True, "subscription": subscription}
+    
+    return {"has_subscription": False}
+
+# ==================== Health Check ====================
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "مرحباً بك في PM - سوقك الإلكتروني"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
-
-# Include the router in the main app
 app.include_router(api_router)
 
 app.add_middleware(
@@ -63,7 +414,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
