@@ -11,8 +11,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import MapView, { Marker } from 'react-native-maps';
+import { Platform } from 'react-native';
 import * as Location from 'expo-location';
+
+// Conditionally import MapView only on native
+let MapView: any;
+let Marker: any;
+
+if (Platform.OS !== 'web') {
+  const maps = require('react-native-maps');
+  MapView = maps.default;
+  Marker = maps.Marker;
+}
 import { useUserStore } from '../store/userStore';
 import { saveAddress } from '../api/client';
 
