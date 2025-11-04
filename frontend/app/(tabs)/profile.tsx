@@ -1,0 +1,253 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useUserStore } from '../../store/userStore';
+import { useRouter } from 'expo-router';
+
+export default function Profile() {
+  const router = useRouter();
+  const user = useUserStore((state) => state.user);
+  const logout = useUserStore((state) => state.logout);
+
+  const handleLogout = () => {
+    Alert.alert(
+      'تسجيل الخروج',
+      'هل أنت متأكد من تسجيل الخروج؟',
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'تسجيل الخروج',
+          style: 'destructive',
+          onPress: async () => {
+            await logout();
+            router.replace('/auth/welcome');
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView>
+        {/* Profile Header */}
+        <View style={styles.header}>
+          <View style={styles.avatarContainer}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {user?.full_name?.charAt(0) || 'U'}
+              </Text>
+            </View>
+            {user?.user_type === 'merchant' && (
+              <View style={styles.merchantBadge}>
+                <Ionicons name="storefront" size={16} color="#fff" />
+              </View>
+            )}
+          </View>
+          <Text style={styles.userName}>{user?.full_name || 'مستخدم'}</Text>
+          <Text style={styles.userPhone}>{user?.phone}</Text>
+          <View style={styles.userTypeBadge}>
+            <Text style={styles.userTypeText}>
+              {user?.user_type === 'merchant' ? 'تاجر' : 'عميل'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Menu Items */}
+        <View style={styles.menuSection}>
+          {user?.user_type === 'merchant' && (
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => router.push('/my-products' as any)}
+            >
+              <View style={styles.menuItemLeft}>
+                <Ionicons name="cube" size={24} color="#8B5CF6" />
+                <Text style={styles.menuItemText}>منتجاتي</Text>
+              </View>
+              <Ionicons name="chevron-back" size={20} color="#6B7280" />
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/my-addresses' as any)}
+          >
+            <View style={styles.menuItemLeft}>
+              <Ionicons name="location" size={24} color="#10B981" />
+              <Text style={styles.menuItemText}>عناويني</Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#6B7280" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => router.push('/subscription' as any)}
+          >
+            <View style={styles.menuItemLeft}>
+              <Ionicons name="star" size={24} color="#F59E0B" />
+              <Text style={styles.menuItemText}>الاشتراك المميز</Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#6B7280" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuItem}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons name="help-circle" size={24} color="#3B82F6" />
+              <Text style={styles.menuItemText}>المساعدة والدعم</Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#6B7280" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.menuItem}>
+            <View style={styles.menuItemLeft}>
+              <Ionicons name="settings" size={24} color="#6B7280" />
+              <Text style={styles.menuItemText}>الإعدادات</Text>
+            </View>
+            <Ionicons name="chevron-back" size={20} color="#6B7280" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Logout Button */}
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out" size={24} color="#EF4444" />
+          <Text style={styles.logoutText}>تسجيل الخروج</Text>
+        </TouchableOpacity>
+
+        {/* App Info */}
+        <View style={styles.appInfo}>
+          <Text style={styles.appInfoText}>PM - سوقك الإلكتروني المميز</Text>
+          <Text style={styles.appVersion}>الإصدار 1.0.0</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
+  header: {
+    alignItems: 'center',
+    paddingVertical: 32,
+    paddingHorizontal: 20,
+  },
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 16,
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#8B5CF6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 4,
+    borderColor: '#1F2937',
+  },
+  avatarText: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  merchantBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#10B981',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: '#0a0a0a',
+  },
+  userName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  userPhone: {
+    fontSize: 16,
+    color: '#9CA3AF',
+    marginBottom: 12,
+  },
+  userTypeBadge: {
+    backgroundColor: '#374151',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  userTypeText: {
+    color: '#D1D5DB',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  menuSection: {
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1F2937',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#374151',
+  },
+  menuItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  menuItemText: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: '600',
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    backgroundColor: '#1F2937',
+    marginHorizontal: 20,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#EF4444',
+  },
+  logoutText: {
+    fontSize: 16,
+    color: '#EF4444',
+    fontWeight: 'bold',
+  },
+  appInfo: {
+    alignItems: 'center',
+    paddingVertical: 32,
+  },
+  appInfoText: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 4,
+  },
+  appVersion: {
+    fontSize: 12,
+    color: '#4B5563',
+  },
+});
