@@ -318,16 +318,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#4B5563',
   },
-  notificationButton: {
-    position: 'relative',
-  },
-  notificationBadge: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#EF4444',
-  },
 });
