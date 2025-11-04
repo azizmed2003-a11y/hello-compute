@@ -33,9 +33,9 @@ export default function Welcome() {
           {/* Logo */}
           <View style={styles.logoContainer}>
             <View style={styles.iconCircle}>
-              <Text style={styles.logoText}>Az</Text>
+              <Text style={styles.logoText}>🛒</Text>
             </View>
-            <Text style={styles.appName}>PM</Text>
+            <Text style={styles.appName}>سلة التجار</Text>
             <Text style={styles.subtitle}>سوقك الإلكتروني المميز</Text>
           </View>
 
